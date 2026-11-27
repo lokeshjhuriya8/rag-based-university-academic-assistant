@@ -1,0 +1,622 @@
+Template: C:\Users\91966\Downloads\SRS Document.docx
+Sections: 2
+SECTION 1: page=8.50x11.00; margins=1.00,1.00,1.00,1.00
+SECTION 2: page=8.50x11.00; margins=1.00,1.00,1.00,1.00
+P0 [Title] <Project Name>
+  '<Project Name>' font=- size=- bold=True italic=None
+P1 [Title] Software Requirements Specification
+  'Software Requirements Specification' font=- size=- bold=True italic=None
+P4 [Title] Version <1.0>
+  'Version <1.0>' font=- size=14.0 bold=True italic=None
+P7 [normal] [Note: The following template is provided for use with the Rational Unified Process]
+  '[Note: The following template is provide' font=Times New Roman size=10.0 bold=False italic=True
+P8 [normal] [Text enclosed in square brackets and displayed in blue italics (style=InfoBlue) is included to provide guidance to the author and should be deleted before publishing the document]
+  '[Text enclosed in square brackets and di' font=Times New Roman size=10.0 bold=True italic=True; ']' font=Times New Roman size=10.0 bold=False italic=True
+P9 [normal] [A paragraph entered following this style will automatically be set to normal (style=Body Text).]
+  '[A paragraph entered following this styl' font=Times New Roman size=10.0 bold=False italic=True
+P10 [normal] [To customize automatic fields (which display a gray background when selected), select File>Properties and replace the Title, Subject and Company fields with the appropriate information for this document.    After closing the dialog, automatic fields may be updated throughout the document by selecting Edit>Select All (or Ctrl-A) and pressing F9, or simply click on the field and press F9.  This must be done separately for Headers and Footers.  Alt-F9 will toggle between displaying the field names and the field contents.  See Word help for more information on working with fields.]
+  '[To customize automatic fields (which di' font=Times New Roman size=10.0 bold=False italic=True
+P11 [normal] [Note: The Software Requirements Specification (SRS) captures the complete software requirements for the system, or a portion of the system.  Following is a typical SRS outline for a project using use-case modeling. This artifact consists of a package containing use cases of the use-case model and applicable Supplementary Specifications and other supporting information.  For a template of an SRS not using use-case modeling, which  captures all requirements in a single document,  with  applicable sections inserted from the  Supplementary Specifications (which would no longer be needed), see rup_srs.dot]
+  '[Note: The Software Requirements Specifi' font=Times New Roman size=10.0 bold=False italic=True; 'using use-case modeling' font=Times New Roman size=10.0 bold=True italic=True; '. This artifact consists of a package co' font=Times New Roman size=10.0 bold=False italic=True; 'not' font=Times New Roman size=10.0 bold=True italic=True; ' using use-case modeling, which  capture' font=Times New Roman size=10.0 bold=False italic=True
+P12 [normal] Many different arrangements of an SRS are possible.  Refer to [IEEE93] for further elaboration of these explanations, as well as other options for SRS organization.]
+  'Many different arrangements of an SRS ar' font=Times New Roman size=10.0 bold=False italic=True
+P13 [Title] Revision History
+  'Revision History' font=- size=- bold=True italic=None
+P15 [Title] Table of Contents
+  'Table of Contents' font=- size=- bold=True italic=None
+P16 [Title] Software Requirements Specification
+  'Software Requirements Specification ' font=- size=- bold=True italic=None
+P17 [Heading 1] Introduction
+  'Introduction' font=- size=- bold=True italic=None
+P18 [normal] [The introduction of the SRS should provide an overview of the entire SRS. It should include the purpose, scope, definitions, acronyms, abbreviations, references and overview of the SRS.]
+  '[The introduction of the SRS should prov' font=Times New Roman size=10.0 bold=False italic=True
+P19 [Heading 2] Purpose
+  'Purpose' font=- size=- bold=True italic=None
+P20 [normal] [Specify the purpose of this SRS. The SRS should fully describe the external behavior of the application or subsystem identified. It also describes nonfunctional requirements, design constraints and other factors necessary to provide a complete and comprehensive description of the requirements for the software.]
+  '[Specify the purpose of this SRS. The SR' font=Times New Roman size=10.0 bold=False italic=True
+P21 [Heading 2] Scope
+  'Scope' font=- size=- bold=True italic=None
+P22 [normal] [A brief description of the software application that the SRS applies to; the feature or other subsystem grouping; what Use Case model(s) it is associated with, and anything else that is affected or influenced by this document.]
+  '[A brief description of the software app' font=Times New Roman size=10.0 bold=False italic=True
+P23 [Heading 2] Definitions, Acronyms and Abbreviations
+  'Definitions, Acronyms and Abbreviations' font=- size=- bold=True italic=None
+P24 [normal] [This subsection should provide the definitions of all terms, acronyms, and abbreviations required to interpret properly the SRS.  This information may be provided by reference to the project Glossary.]
+  '[This subsection should provide the defi' font=Times New Roman size=10.0 bold=False italic=True
+P25 [Heading 2] References
+  'References' font=- size=- bold=True italic=None
+P26 [normal] [This subsection should provide a complete list of all documents referenced elsewhere in the SRS.  Each document should be identified by title, report number (if applicable), date, and publishing organization.  Specify the sources from which the references can be obtained. This information may be provided by reference to an appendix or to another document.]
+  '[This subsection should provide a comple' font=Times New Roman size=10.0 bold=False italic=True
+P27 [Heading 2] Technologies to be used
+  'Technologies to be used' font=- size=- bold=True italic=None
+P28 [normal] [This section mention all the technologies that you will be using as part of your project like, (Java, J2EE- Servlets, JSPs etc and DB2, DB2 Express – C and WAS, WASCE etc]
+  '[This section mention all the technologi' font=- size=- bold=None italic=True
+P29 [Heading 2] Overview
+  'Overview' font=- size=- bold=True italic=None
+P30 [normal] [This subsection should describe what the rest of the SRS contains and explain how the SRS is organized.]
+  '[This subsection should describe what th' font=Times New Roman size=10.0 bold=False italic=True
+P31 [Heading 1] Overall Description
+  'Overall Description' font=- size=- bold=True italic=None
+P32 [normal] [This section of the SRS should describe the general factors that affect the product and its requirements.  This section does not state specific requirements.  Instead, it provides a background for those requirements, which are defined in detail in section 3, and makes them easier to understand. Include such items as product perspective, product functions, user characteristics, constraints, assumptions and dependencies, and requirements subsets.]
+  '[This section of the SRS should describe' font=Times New Roman size=10.0 bold=False italic=True
+P33 [Heading 2] Use-Case Model Survey
+  'Use-Case Model Survey' font=- size=- bold=True italic=None
+P34 [normal] [If using use-case modeling, this section contains an overview of the use-case model or the subset of the use-case model that is applicable for this subsystem or feature.  This includes a list of names and brief descriptions of all use cases and actors, along with applicable diagrams and relationships.  Refer to the use-case model survey report, which may be used as an enclosure at this point.]
+  ' [If using use-case modeling, this secti' font=Times New Roman size=10.0 bold=False italic=True
+P35 [Heading 2] Architecture diagram & database design
+  'Architecture diagram & database design' font=- size=- bold=True italic=None
+P36 [normal] [Mention your application architecture diagram and database design schema here]
+  '[Mention your application architecture d' font=Times New Roman size=10.0 bold=False italic=True
+P38 [Heading 2] Assumptions and Dependencies
+  'Assumptions and Dependencies' font=- size=- bold=True italic=None
+P39 [normal] [This section describes any key technical feasibility, subsystem or component availability, or other project related assumptions on which the viability of the software described by this SRS may be based.]
+  '[This section describes any key technica' font=Times New Roman size=10.0 bold=False italic=True
+P40 [Heading 1] Specific Requirements
+  'Specific Requirements ' font=- size=- bold=True italic=None
+P41 [normal] [This section of the SRS should contain all the software requirements to a level of detail sufficient to enable designers to design a system to satisfy those requirements, and testers to test that the system satisfies those requirements.   When using use-case modeling, these requirements are captured in the use cases and the applicable supplementary specifications.  If use-case modeling is not used, the outline for supplementary specifications may be inserted directly into this section.]
+  '[This section of the SRS should contain ' font=Times New Roman size=10.0 bold=False italic=True
+P42 [Heading 2] Use-Case Reports
+  'Use-Case Reports' font=- size=- bold=True italic=None
+P43 [normal] [In use-case modeling, the use cases often define the majority of the functional requirements of the system, along with some non-functional requirements.  For each use case in the above use-case model, or subset thereof, refer to or enclose the use-case report in this section.  Make sure that each requirement is clearly labeled.]
+  '[In use-case modeling, the use cases oft' font=Times New Roman size=10.0 bold=False italic=True
+P44 [Heading 2] Supplementary Requirements
+  'Supplementary Requirements ' font=- size=- bold=True italic=None
+P45 [normal] [Supplementary Specifications capture requirements that are not included in the use cases.  The specific requirements from the Supplementary Specifications which are applicable to this subsystem or feature should be included here, refined to the necessary level of detail to describe this subsystem or feature.  These may be captured directly in this document or refer to separate Supplementary Specifications, which may be used as an enclosure at this point. Make sure that each requirement is clearly labeled.]
+  '[Supplementary Specifications capture re' font=Times New Roman size=10.0 bold=False italic=True
+P46 [Heading 1] Supporting Information
+  'Supporting Information' font=- size=- bold=True italic=None
+P47 [normal] [The supporting information makes the SRS easier to use.  It includes: a) Table of contents, b) Index, c) Appendices.  These may include use-case storyboards or user-interface prototypes. When appendices are included, the SRS should explicitly state whether or not the appendices are to be considered part of the requirements.]
+  '[The supporting information makes the SR' font=Times New Roman size=10.0 bold=False italic=True
+P48 [Heading 1] Concerns / Queries / Doubts if any:
+  'Concerns / Queries / Doubts if any:' font=- size=- bold=True italic=None
+P49 [normal] [You can put in your question and doubts from your project, technologies that you use. These queries will be answered and will be put up in the discussion forum. Any specific project related queries will be answered sent individually to the teams]
+  '[You can put in your question and doubts' font=Times New Roman size=10.0 bold=False italic=True
+TABLE 0 rows=5 cols=4
+Date  | Version  | Description  | Author
+<dd/mmm/yy>  | <x.x>  | <details>  | <name>
+  |   |   | 
+  |   |   | 
+  |   |   | 
+SECTION 1 header P6: '<Team Name>'
+
+FRIEND PDF CONTENT
+Pages: 15
+
+--- PAGE 1 ---
+ConversAI  
+LLM-Powered Conversational Recommendation System 
+Software Requirements Specification  
+Version 1.0  
+Rohit Yadav — 230160223136  
+Deepanshu — 230160223081 
+Manan Kundan — 230160203020  
+Supervisor: Mrs. Priya Goyal EGR4501 |  
+Session 2026–2027 (Odd Semester)
+
+--- PAGE 2 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+  
+Revision History  
+Table 1. Document revisions  
+Date  Version  Description  Author  
+14 October 2026  1.0  Initial repository-based 
+review draft; guest/email 
+access included  
+Deepanshu, Rohit  
+Yadav and Manan 
+Kundan
+
+--- PAGE 3 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+Table of Contents  
+1. Introduction  
+2. Overall Description  
+3. Specific Requirements  
+4. Supporting Information  
+5. Concerns / Queries / DoubtsPage references are populated during PDF validation.
+
+--- PAGE 4 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+1. Introduction  
+1.1 Purpose  
+This SRS specifies the behavior and acceptance criteria for ConversAI in EGR4501. It is intended for the 
+students, supervisor, implementers and evaluators. Requirements describe intended behavior; verification 
+status is separately recorded.  
+1.2 Scope  
+The customer workflow includes a public catalog, automatic guest session in demo mode, optional email 
+label, chat, preference editing, saved items, comparison and feedback. The administrator workflow includes 
+catalog CRUD, CSV preview/import, reindexing and analytics. The backend validates ownership on private 
+resources rather than trusting an identifier supplied by the browser.  
+The implemented stack is React, TypeScript, Vite, Tailwind CSS and TanStack Query on the frontend; 
+Python, FastAPI, Pydantic and SQLAlchemy on the backend. Next.js and LangChain appear in the initial 
+intended stack but are not used by the current source. Vercel, Render and Railway are deployment options, 
+not      verified deployments.  Docker Compose configuration exists for frontend, backend, 
+PostgreSQL/pgvector and Redis.  
+1.3 Definitions, Acronyms and Abbreviations  
+Table 2. SRS terms  
+Term  Meaning  
+API  Application Programming Interface  
+CRS  Conversational Recommendation System  
+DFD  Data Flow Diagram  
+ER  Entity Relationship  
+LLM  Large Language Model  
+NLP  Natural Language Processing  
+NDCG  Normalized Discounted Cumulative Gain  
+  
+1. Introduction — continued  
+1.4 References  
+Numbered references appear in Section 4. The supplied university SRS and project-guidelines PDFs define 
+the document structure.
+
+--- PAGE 5 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+1.5 Technologies to be Used  
+Table 3. Actual and intended software  
+Layer  Current implementation  Status / distinction  
+Web  React 19, TypeScript, Vite 8, Tailwind   
+CSS 4  
+Implemented; production build verified  
+API  Python 3.12, FastAPI, Pydantic,   
+SQLAlchemy  
+Implemented; automated regression 
+verified  
+Data  SQLite (demo); PostgreSQL with 
+pgvector (live/degraded)  
+Mode-specific database path  
+AI  Direct OpenAI provider; Sentence  
+Transformers MiniLM  
+Paid LLM request not verified  
+Tools  Git, Docker Compose, pytest, Vitest,  
+Ruff, mypy  
+Local tooling; no remote deployment 
+claimed  
+Not used  Next.js, LangChain  Initial intended technologies; absent 
+from current source  
+  
+1.6 Overview  
+Section 2 surveys actors, design and dependencies. Section 3 specifies use cases, requirements and 
+acceptance checks. Section 4 records supporting evidence and references. Section 5 lists unresolved review 
+items.  
+2. Overall Description  
+2.1 Use-Case Model Survey  
+Customer is a guest or email-labelled demo identity, or a secure account outside the demo. Administrator is 
+a separate protected role. The model provider and data services are supporting systems.
+
+--- PAGE 6 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+  
+Figure 1. Actors and use-case survey  
+UC-01 discover; UC-02 refine; UC-03 save/compare; UC-04 feedback; UC-05 privacy; UC-06 administer 
+catalog. Guest and email identities have the same customer permissions.  
+2.2 Architecture Diagram and Database Design  
+The browser calls /api/v1 endpoints through a same-origin development or Nginx proxy. FastAPI validates 
+request bodies, resolves the session and checks ownership. The recommendation service obtains a typed 
+preference object from the selected provider, retrieves candidate items and ranks them. It stores 
+conversation messages and a recommendation sn apshot before returning an answer with item cards and 
+current preferences.  
+The data layer contains users, sessions, items, embeddings, conversations, messages, favorites , feedback, 
+recommendations, interactions, audit events and operation records. In demo mode vectors are stored as 
+JSON in SQLite and evaluated within a bounded candidate set. In live/degraded mode PostgreSQL stores 
+384-dimensional pgvector values; retrieval uses cosine distance. Redis is an optional shared rate-limit store, 
+not the catalog or conversation database.  
+Mode boundaries are explicit. Demo uses deterministic extraction/explanation and hash vectors. Degraded 
+mode uses transformer retrieval with deterministic conversation processing. Live mode uses transformer 
+retrieval and the configured OpenAI provider. Configuration checks reject a live configuration without its 
+required database and key. The presence of integration code does not establish successful external -service 
+execution.
+
+--- PAGE 7 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+  
+Figure 2. Architecture and mode boundaries  
+2.2 Database Design — continued  
+  
+Figure 3. Core entity relationships
+
+--- PAGE 8 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+Identifiers are string UUIDs except catalog item IDs, which may be supplied by the dataset. User email 
+keys are unique; a guest key is synthetic and distinct from the optional display email. Sessions reference 
+users and store token hashes rather than raw cookies. Conversations reference users and have an optimistic 
+version column to detect conflicting updates. Messages belong to conversations and can retain result 
+snapshots.  
+Items store price as a fixed -point numeric value with currency, nullable rating/availability, flexible JSON 
+attributes, source and a synthetic -data flag. A missing price or rating remains null. Each embedding 
+references one item and includes model, content  hash and dimension. Favorites enforce uniqueness of 
+user/item pairs. Feedback records explicit actions; consented interactions record impressions/clicks. 
+Recommendations retain the result plus latency and token counts.  
+Deleting an account cascades its private dependent records. Audit actor references become null where 
+appropriate. Catalog changes are transactional and validated before indexing/commit. Retention cleanup is 
+an operational command; it must be scheduled by the deployment operator. The default 30-day policy does 
+not execute itself merely because it appears in configuration. Favorites persist until explicitly removed or 
+account deletion.  
+2.3 Assumptions and Dependencies  
+The source catalog provides interpretable attribute keys and currency values. Model files must be available 
+to the host; paid API access is required only for live LLM operation. A valid database schema and 
+compatible embedding model are prerequisites for retrieval. Changing  vector dimension requires a 
+migration and full reindex.  
+On the first demo visit, the frontend requests an isolated guest session if /auth/me returns HTTP 401. The 
+browser receives an opaque HTTP -only session cookie; the database stores a hash of the token and its 
+expiry. Customers can immediately create conversations and save items. Session expiry or clearing browser 
+cookies can make that workspace inaccessible.  
+The optional email -only endpoint accepts any syntactically valid email and labels the current demo 
+workspace without a password or email verification. It never looks up an existing account by that supplied 
+email. The same email in another browser therefore creates a separate workspace. This intentionally simple 
+college behavior avoids exposing someone else’s history while satisfying password free use. The label does 
+not establish ownership of the email address.  
+The prototype stores the unverified display label behind an! email: marker in the password hash field of a 
+synthetic guest record; no email password is stored. This is a documented prototype compromise and should 
+become a separate identity field in a production schema. Administrator and secure accounts retain password 
+authentication, and email-only access cannot promote a user. Email-only/guest demo endpoints are disabled 
+outside demo mode.  
+Default retention is 30 days when purge is scheduled; session duration is 24 hours. Email -only access is a 
+demo label, not cross-device account recovery.
+
+--- PAGE 9 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+3. Specific Requirements  
+3.1 Use-Case Reports  
+Table 4. UC-01 Discover items  
+Field  Description  
+Actors  Customer, API, provider, catalog  
+Precondition  Demo session created automatically or secure account 
+session exists  
+Trigger  User submits a nonempty request  
+Main flow  V alidate request → extract preferences → hard-filter catalog  
+→ retrieve/rank → resolve facts → save snapshot → render  
+Alternative  No candidates: return empty result and request refinement  
+Exceptions  Invalid schema 422; missing session 401; missing resource   
+404; provider failure produces error, not fake 
+recommendations  
+Postcondition  Owned conversation state and response snapshot are 
+persisted  
+ 
+Figure 4. Ordered interaction for one recommendation turn
+
+--- PAGE 10 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+3.1 Additional Use-Case Reports  
+Table 5. UC-02 to UC-06  
+Use case  Flow and exception  Postcondition  
+UC-02 Refine  Owner submits another constraint; 
+previous constraints retained unless 
+explicitly reset. V ersion conflicts are 
+rejected.  
+New shortlist and updated preferences  
+UC-03 Save / compare  Owner saves item; unique pair prevents 
+duplicates. Compare accepts 2–4 IDs.  
+Favorite stored or comparison returned  
+UC-04 Feedback  Owner likes/dislikes/dismisses an item; 
+invalid item or foreign conversation 
+rejected.  
+Signals or exclusions updated  
+UC-05 Privacy  Customer toggles consent, resets 
+personalization or confirms deletion.  
+Memory behavior changes; deletion 
+cascades  
+UC-06 Catalog administration  Admin previews CSV , resolves errors, 
+commits transaction and reindexes.   
+Customer denied.  
+V alidated catalog and audit record  
+  
+Guest/email acceptance  
+In demo mode, open the application without a login form; create an isolated session automatically. Accept 
+a syntactically valid email without a password in demo mode; label the current browser workspace. Existing 
+guest data remains; the same email in a new session cannot access that data or become admin.  
+3.1 Functional Requirements — FR-001 to FR-006  
+Table 6. Functional requirements and acceptance criteria  
+ID / module  Required behavior  Acceptance criterion  
+FR-001  
+Guest access  
+In demo mode, open the application 
+without a login form; create an isolated 
+session automatically.  
+A new browser can create a 
+conversation without credentials.  
+FR-002  
+Optional email identity  
+Accept a syntactically valid email 
+without a password in demo mode; 
+label the current browser workspace.  
+Existing guest data remains; the same 
+email in a new session cannot access 
+that data or become admin.  
+FR-003  
+Conversational preferences  
+Extract a typed preference object and 
+merge explicit refinements with 
+conversation state.  
+A second turn specifying 16 GB RAM 
+retains the first-turn INR 70,000 
+ceiling.
+
+--- PAGE 11 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+FR-004  
+Hard filtering  
+Apply category, currency, budget, 
+exclusions and required attributes 
+before ranking.  
+Every returned item passes the same 
+structured constraints; an impossible 
+budget returns no items.  
+FR-005  
+Embeddings and retrieval  
+Index item text with a model identifier, 
+dimension and content hash.  
+Only stale/missing embeddings are 
+reindexed; wrong dimensions fail 
+validation.  
+FR-006  
+Hybrid ranking  
+Combine bounded similarity, attribute, 
+preference and available quality 
+signals.  
+Scores remain finite and absent ratings 
+do not become fabricated quality 
+values.  
+  
+3.1 Functional Requirements — FR-007 to FR-012  
+Table 7. Functional requirements and acceptance criteria  
+ID / module  Required behavior  Acceptance criterion  
+FR-007  
+Grounded explanations  
+Resolve selected catalog fact keys on 
+the server.  
+Unknown item IDs/fact keys cannot 
+introduce unsupported facts into a 
+response.  
+FR-008  
+Personal workspace  
+Store own conversations, favorites and 
+explicit feedback; compare two to four 
+items.  
+Another session cannot retrieve a 
+private conversation or recommendation 
+snapshot.  
+FR-009  
+Consent and deletion  
+Keep memory opt-in; offer reset and 
+account deletion.  
+Reset clears preference signals; deletion 
+cascades dependent private records.  
+FR-010  
+Catalog administration  
+Permit only administrators to create, 
+edit, delete, import and reindex items.  
+A customer receives HTTP 403; CSV 
+preview reports invalid rows without 
+committing them.  
+FR-011 Feedback  Apply likes, dislikes, dismissals and 
+supported attribute feedback to later 
+recommendations.  
+Dismissed item is excluded in the 
+relevant conversation; no model 
+retraining is claimed.  
+FR-012  
+Operations  
+Expose health/readiness and  
+administrator analytics calculated from 
+records.  
+Readiness detects missing indexes; 
+counters reflect stored operations, not 
+invented values.
+
+--- PAGE 12 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+ 
+ 
+ 
+3.2 Supplementary Requirements  
+Table 8. Non-functional requirements  
+ID / quality  Requirement  Verification / limit  
+NFR-001  
+Usability  
+Responsive navigation; visible loading, 
+empty and error states.  
+Browser review at desktop/mobile 
+sizes; keyboard review pending.  
+NFR-002  
+Availability  
+Health and readiness endpoints 
+distinguish a running process from a 
+usable service.  
+Local checks; no production uptime 
+claim.  
+NFR-003  
+Efficiency  
+Bound candidate retrieval, batched 
+indexing and bounded retries.  
+Code/test evidence; production load 
+study pending.  
+NFR-004 Accuracy  Honor all typed hard constraints; 
+explanations use catalog facts.  
+Constraint regression tests; real-user 
+relevance study pending.  
+NFR-005  
+Performance  
+Measure retrieval latency separately 
+from network/model latency.  
+No guaranteed SLA; p50/p95 target 
+must follow a workload benchmark.  
+NFR-006  
+Reliability  
+Use transactional writes, validated 
+schemas and explicit failure responses.  
+Rollback, malformed output and retry 
+tests.  
+NFR-007  
+Maintainability  
+Separate API, models,   
+recommendation, retrieval and provider 
+modules.  
+Type checks, lint and documented 
+configuration.  
+NFR-008  
+Security  
+Enforce ownership, protected admin 
+roles, HTTP-only sessions and CSRF 
+checks.  
+Automated isolation/role tests; email 
+labels are unverified demo identities.  
+  
+3.2 AI and Embedding Requirements  
+Item text combines the catalog name, description, category, brand and attributes. Reindexing computes a 
+content hash and records the model identifier, dimension and vector. Unchanged records can be skipped; an 
+edited item is re-encoded. The same active encoder must generate item and query vectors, otherwise cosine 
+similarity has no valid interpretation.  
+The transformer configuration is sentence-transformers at revision, producing normalized 384-dimensional 
+vectors. This is a pretrained model, not a model trained by the students. Downloading its files alone is not 
+evidence of successful inference. The demo encoder creates normalized lexical hash vectors with the same 
+dimension for a reproducible local baseline; those vectors must not be called transformer embeddings.  
+The live provider uses structured output parsing through the OpenAI Responses API [8]. Preference 
+extraction and explanation selection have separate schemas. Requests set store=false, use a bounded timeout
+
+--- PAGE 13 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+and retry policy, and keep credentials on the backend. The configured model is gpt -6-astra; availability in 
+documentation is distinct from access under a particular account.  
+The provider sees catalog attribute names and retrieved facts needed for its task. A user message and catalog 
+description are untrusted content. Output validation, allowed item identifiers and server -rendered fact 
+values bound what can be displayed. Error handling reports a failure instead of fabricating successful AI 
+output. Authentication failures are not endle ssly retried. This mitigates specific failure modes; it is not a 
+claim of complete prompt-injection resistance.  
+The demonstration makes no live GPT request. It uses rule -based extraction for a supported set of phrases 
+and deterministic explanations. Unsupported linguistic subtleties can be corrected through the preference 
+editor. There is no verified paid -model latency, token-cost estimate, language understanding accuracy or 
+conversational user study in the available evidence.  
+3.2 API and Error Requirements  
+All application endpoints use /api /v1. Mutations require X -ConversAI: 1 and an allowed origin. Session 
+cookies are HTTP-only and same-site; deployment must enable secure cookies with HTTPS. Inputs have 
+size and schema limits. The client presents failure, loading and empty states.  
+Table 9. Representative API contract  
+Operation  Request / behavior  Response / failure  
+POST /auth/guest  No credentials; demo only  User identity + session cookie  
+POST /auth/email  email string; demo only  Current guest retained; unverified label  
+POST /conversations/{id}/messages  message 1–4000 characters; limit 1–12  Grounded result + preferences; owned 
+resource  
+POST /admin/items/import  csv, mapping, commit boolean  Preview errors or committed row count  
+GET /recommendations/{id}  Owned snapshot ID  Stored result; foreign ID returns 404  
+  
+Figure 5. Logical data flow
+
+--- PAGE 14 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+4. Supporting Information  
+Verification separates deterministic regression tests from optional integration checks. Backend tests cover 
+typed preferences, filtering, ranking, embeddings, authentication, CSRF, ownership, favorites, 
+consent/reset, CSV rollback, CRUD, failure responses and provider retry handling. The current run after 
+guest/email changes passed 33 tests with two optional external -service tests skipped. A dependency 
+deprecation warning was emitted; it did not fail the run.  
+The frontend production build passed after the access change. The previously verified UI suite contained 
+nine tests covering loading, empty/error states, preferences and chat request recovery; a fresh run is recorded 
+in the evidence log. Automated tests do  not replace a manual keyboard/accessibility review, 
+concurrency/load tests or a real-user relevance study.  
+The offline retrieval script evaluates three manually labeled  queries against 38 synthetic items at k=4. It 
+computes precision, recall, NDCG, reciprocal rank, catalog coverage, constraint satisfaction and mean 
+pairwise cosine distance. It bypasses LLM preference extraction by supplying structured preferences, so its 
+scores cannot measure LLM understanding or explanation quality. A latency observation measures this local 
+retrieval/ranking path only.  
+  
+  
+Table 10. Feature evidence inventory  
+Feature  Classification  Evidence  
+Demo recommendation workflow  Implemented and verified  backend/tests; 33 passed, 2 optional 
+skipped  
+Guest and optional email label  Implemented and verified  test_guest_and_email_labels_preserve_ 
+workspace_without_account_takeover  
+Frontend build and UI regression  Implemented and verified  Production build and 9 UI tests passed  
+Transformer encoder  Implemented; execution evidence in 
+evidence directory  
+Pinned pretrained MiniLM; 
+smoke/integration status recorded 
+separately  
+PostgreSQL/pgvector integration  Implemented; verification status in 
+evidence directory  
+Optional integration test requires   
+TEST_POSTGRES_URL  
+OpenAI live provider  Implemented but not verified with a 
+paid request  
+No API key supplied; structured-output 
+unit tests use mocked responses  
+Optional cross-encoder reranker  Implemented but not verified  Disabled by default  
+Public deployment / real-user study  Not implemented  No deployment URL or participant data  
+Next.js / LangChain / collaborative 
+training  
+Not implemented  Current source uses Vite and direct 
+provider abstraction  
+Proposed academic milestones  Planned  Relative weeks; user requested blank 
+historical entries
+
+--- PAGE 15 ---
+ConversAI — Conversational Recommendation  Version 1.0  
+Software Requirements Specification  14 October 2026  
+Document ID: CAI-SRS-001  Supervisor review  
+4. Supporting Information — References  
+[1] A. Vaswani et al., “Attention Is All You Need,” 2017. https://arxiv.org/abs/1706.03762  
+[2] N. Reimers and I. Gurevych, “Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks,” 
+EMNLP-IJCNLP, 2019. https://aclanthology.org/D19-1410/  
+[3] R. Li et al., “Towards Deep Conversational Recommendations,” 2018. https://arxiv.org/abs/1812.07617  
+[4] R. Burke, “Hybrid Recommender Systems: Survey and Experiments,” User Modeling and User-Adapted  
+Interaction, 12, pp. 331–370, 2002. https://doi.org/10.1023/A:1021240730564  
+[5] P. Lewis et al., “Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,” 2020.  
+https://arxiv.org/abs/2005.11401  
+[6] Y . Zhang and X. Chen, “Explainable Recommendation: A Survey and New Perspectives,” arXiv:1804.11192,  
+2018; revised 2020. https://arxiv.org/abs/1804.11192  
+[7] C.C.Aggarwal,“Recommender Systems: The  Textbook,” Springer,2016.  
+https://link.springer.com/book/10.1007/978-3-319-29659-3  
+[8] OpenAI, “Structured Outputs; GPT-6 Astra model documentation,” Accessed 14 October 2026.  
+https://developers.openai.com/api/docs/guides/structured-outputs  
+  
+5. Concerns / Queries / Doubts  
+Confirm supervisor designation, student official email/contact details, section, academic dates and final 
+report template. Confirm whether the college demo’s unverified email label and lack of cross -device 
+recovery are acceptable for review.  
+Live GPT execution, large -catalog performance, independent relevance judgments, accessibility review, 
+production hosting and the optional reranker remain separate verification tasks. The system does not claim 
+publication, deployment success, an AI-detection score or a guaranteed plagiarism percentage.

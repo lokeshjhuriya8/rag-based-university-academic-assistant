@@ -1,0 +1,170 @@
+{
+  "input": "C:\\Users\\91966\\Documents\\Codex\\2026-09-16\\rag-based-university-academic-assistant-using-2\\outputs\\RAG_Based_University_Academic_Assistant_SRS.docx",
+  "fonts_by_char_count": {
+    "Times New Roman": 14919
+  },
+  "direct_run_formatting_runs": 250,
+  "direct_paragraph_formatting_paragraphs": 242,
+  "heading_like_paragraphs_not_heading_style": [
+    {
+      "para_index": 7,
+      "text": "RAG-Based University\nAcademic Assistant Using LLM",
+      "style": "Title"
+    },
+    {
+      "para_index": 8,
+      "text": "Software Requirements Specification",
+      "style": "Title"
+    },
+    {
+      "para_index": 10,
+      "text": "Version 1.0",
+      "style": "Title"
+    },
+    {
+      "para_index": 19,
+      "text": "Academic Project Documentation",
+      "style": "normal"
+    },
+    {
+      "para_index": 27,
+      "text": "1. Introduction",
+      "style": "normal"
+    },
+    {
+      "para_index": 34,
+      "text": "2. Overall Description",
+      "style": "normal"
+    },
+    {
+      "para_index": 38,
+      "text": "3. Specific Requirements",
+      "style": "normal"
+    },
+    {
+      "para_index": 42,
+      "text": "4. Supporting Information",
+      "style": "normal"
+    },
+    {
+      "para_index": 43,
+      "text": "5. Concerns / Queries / Doubts",
+      "style": "normal"
+    },
+    {
+      "para_index": 96,
+      "text": "Date",
+      "style": "normal"
+    },
+    {
+      "para_index": 97,
+      "text": "Version",
+      "style": "normal"
+    },
+    {
+      "para_index": 98,
+      "text": "Description",
+      "style": "normal"
+    },
+    {
+      "para_index": 99,
+      "text": "Author",
+      "style": "normal"
+    },
+    {
+      "para_index": 104,
+      "text": "Term",
+      "style": "normal"
+    },
+    {
+      "para_index": 105,
+      "text": "Meaning",
+      "style": "normal"
+    },
+    {
+      "para_index": 120,
+      "text": "Layer",
+      "style": "normal"
+    },
+    {
+      "para_index": 121,
+      "text": "Technology",
+      "style": "normal"
+    },
+    {
+      "para_index": 122,
+      "text": "Purpose",
+      "style": "normal"
+    },
+    {
+      "para_index": 144,
+      "text": "Actor",
+      "style": "normal"
+    },
+    {
+      "para_index": 145,
+      "text": "Primary Interaction",
+      "style": "normal"
+    }
+  ],
+  "examples": {
+    "direct_run_formatting": [
+      {
+        "para_index": 7,
+        "run_text": "RAG-Based University\nAcademic Assistant Using LLM",
+        "style": "Title"
+      },
+      {
+        "para_index": 8,
+        "run_text": "Software Requirements Specification",
+        "style": "Title"
+      },
+      {
+        "para_index": 10,
+        "run_text": "Version 1.0",
+        "style": "Title"
+      },
+      {
+        "para_index": 19,
+        "run_text": "Academic Project Documentation",
+        "style": "normal"
+      },
+      {
+        "para_index": 20,
+        "run_text": "Prepared for Project Review and Evaluation",
+        "style": "normal"
+      }
+    ],
+    "direct_paragraph_formatting": [
+      {
+        "para_index": 23,
+        "text": "Revision History",
+        "style": "Heading 1"
+      },
+      {
+        "para_index": 26,
+        "text": "Table of Contents",
+        "style": "Heading 1"
+      },
+      {
+        "para_index": 27,
+        "text": "1. Introduction",
+        "style": "normal"
+      },
+      {
+        "para_index": 28,
+        "text": "    1.1 Purpose",
+        "style": "normal"
+      },
+      {
+        "para_index": 29,
+        "text": "    1.2 Scope",
+        "style": "normal"
+      }
+    ]
+  },
+  "notes": [
+    "Direct formatting is not always wrong, but it often causes inconsistent output when templates change.",
+    "Heading-like paragraphs not using Heading styles can break TOC and accessibility."
+  ]
+}

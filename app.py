@@ -2,10 +2,15 @@
 from __future__ import annotations
 
 import hashlib
+from datetime import datetime
 from pathlib import Path
 
 import streamlit as st
 
+from chat_history import (ChatHistoryError, clear_conversations, conversation_pdf,
+                          delete_conversation, get_messages, initialize_database,
+                          list_conversations, new_conversation_id,
+                          rename_conversation, save_exchange)
 from rag import (DOCUMENTS_DIR, answer, delete_document, document_inventory,
                  document_metrics, enqueue_unindexed_documents, generate_quiz,
                  indexing_in_progress, indexing_snapshot)
@@ -22,9 +27,9 @@ def add_styles() -> None:
     [data-testid="stSidebar"] { background:var(--panel); border-right:1px solid #a9bac7; }
     [data-testid="stSidebar"] .stMarkdown, [data-testid="stSidebar"] label, [data-testid="stSidebar"] [data-testid="stWidgetLabel"],
     [data-testid="stSidebar"] [data-testid="stCaptionContainer"] { color:var(--ink) !important; opacity:1 !important; }
-    .stButton > button,.stFormSubmitButton > button,[data-testid="stFileUploaderDropzone"] button { background:#075b70 !important; color:#fff !important; border:1px solid #075b70 !important; border-radius:5px !important; font-weight:700 !important; opacity:1 !important; }
-    .stButton > button *, .stFormSubmitButton > button *, [data-testid="stFileUploaderDropzone"] button *, [data-testid="stFileUploaderDropzone"] button svg { color:#fff !important; fill:currentColor !important; opacity:1 !important; }
-    .stButton > button:hover,.stFormSubmitButton > button:hover,[data-testid="stFileUploaderDropzone"] button:hover { background:#063f4e !important; border-color:#063f4e !important; }
+    .stButton > button,.stFormSubmitButton > button,[data-testid="stDownloadButton"] button,[data-testid="stFileUploaderDropzone"] button { background:#075b70 !important; color:#fff !important; border:1px solid #075b70 !important; border-radius:5px !important; font-weight:700 !important; opacity:1 !important; }
+    .stButton > button *, .stFormSubmitButton > button *, [data-testid="stDownloadButton"] button *, [data-testid="stFileUploaderDropzone"] button *, [data-testid="stFileUploaderDropzone"] button svg { color:#fff !important; fill:currentColor !important; opacity:1 !important; }
+    .stButton > button:hover,.stFormSubmitButton > button:hover,[data-testid="stDownloadButton"] button:hover,[data-testid="stFileUploaderDropzone"] button:hover { background:#063f4e !important; border-color:#063f4e !important; }
     button[kind="header"],button[data-testid="stSidebarCollapseButton"],[data-testid="stSidebarCollapsedControl"] button { background:#0b2d4d !important; color:#fff !important; border:2px solid #075b70 !important; border-radius:5px !important; opacity:1 !important; }
     button[kind="header"] svg,button[data-testid="stSidebarCollapseButton"] svg,[data-testid="stSidebarCollapsedControl"] button svg { color:#fff !important; fill:currentColor !important; opacity:1 !important; }
     .stTextInput input { color:var(--ink) !important; background:var(--panel) !important; border:1px solid #56758a !important; border-radius:5px !important; }
@@ -82,8 +87,9 @@ def file_size(size_bytes: int) -> str:
 def show_sources(sources: list[dict[str, object]]) -> None:
     with st.expander("Sources used for this answer"):
         for source in sources:
-            st.markdown(f"**{source['source']} — page {source['page']}**")
-            st.write(source["text"])
+            st.markdown(f"**{source.get('source', 'Unknown source')} — page {source.get('page', '?')}**")
+            if source.get("text"):
+                st.write(source["text"])
 
 
 def show_job_notice() -> None:
@@ -92,6 +98,148 @@ def show_job_notice() -> None:
         st.info("New PDFs are indexing in the background. Existing indexed documents remain searchable.")
         for job in active:
             st.caption(f"{job['filename']}: {job.get('message', 'Indexing…')}")
+
+
+def _display_time(timestamp: str) -> str:
+    """Render the database's UTC timestamp in a compact sidebar-friendly form."""
+    try:
+        return datetime.fromisoformat(timestamp).astimezone().strftime("%d %b %Y, %I:%M %p")
+    except ValueError:
+        return timestamp
+
+
+def _conversation_items(messages: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Convert stored user/assistant messages back to the existing UI shape."""
+    items: list[dict[str, object]] = []
+    pending_question: str | None = None
+    for message in messages:
+        if message.get("role") == "user":
+            pending_question = str(message.get("content", ""))
+        elif message.get("role") == "assistant" and pending_question is not None:
+            items.append(
+                {
+                    "question": pending_question,
+                    "answer": str(message.get("content", "")),
+                    "sources": list(message.get("sources", [])),
+                }
+            )
+            pending_question = None
+    return items
+
+
+def _start_new_chat() -> None:
+    """Create an in-memory chat ID; the database row is created after its first answer."""
+    st.session_state.active_conversation_id = new_conversation_id()
+    st.session_state.conversation = []
+    st.session_state.history_rename_id = None
+    st.session_state.history_delete_id = None
+
+
+def _open_conversation(conversation_id: str) -> None:
+    messages = get_messages(conversation_id)
+    st.session_state.active_conversation_id = conversation_id
+    st.session_state.conversation = _conversation_items(messages)
+    st.session_state.history_rename_id = None
+    st.session_state.history_delete_id = None
+
+
+def chat_history_sidebar() -> None:
+    """Render persistent conversation controls without touching RAG documents."""
+    with st.sidebar:
+        st.divider()
+        st.subheader("Chat History")
+        if st.button("＋ New chat", key="new_chat", use_container_width=True):
+            _start_new_chat()
+            st.rerun()
+        search = st.text_input("Search chat history", key="history_search", placeholder="Search questions or answers")
+        try:
+            conversations = list_conversations(search)
+        except ChatHistoryError as error:
+            st.error(str(error))
+            return
+
+        if not conversations:
+            st.caption("No saved conversations yet.")
+            return
+
+        if st.button("🗑 Clear all history", key="clear_chat_history", use_container_width=True):
+            st.session_state.confirm_clear_history = True
+        if st.session_state.get("confirm_clear_history"):
+            st.warning("Clear all saved conversations? Uploaded PDFs and the knowledge base will not be affected.")
+            confirm, cancel = st.columns(2)
+            if confirm.button("Confirm clear", key="confirm_clear_history", use_container_width=True):
+                try:
+                    clear_conversations()
+                    _start_new_chat()
+                    st.session_state.confirm_clear_history = False
+                    st.rerun()
+                except ChatHistoryError as error:
+                    st.error(str(error))
+            if cancel.button("Cancel", key="cancel_clear_history", use_container_width=True):
+                st.session_state.confirm_clear_history = False
+                st.rerun()
+
+        for conversation in conversations:
+            conversation_id = str(conversation["conversation_id"])
+            title = str(conversation["title"])
+            with st.expander(title, expanded=conversation_id == st.session_state.get("active_conversation_id")):
+                st.caption(f"{_display_time(str(conversation['updated_at']))} · {conversation['message_count']} messages")
+                open_column, rename_column, delete_column = st.columns(3)
+                if open_column.button("Open", key=f"open_chat_{conversation_id}", use_container_width=True):
+                    try:
+                        _open_conversation(conversation_id)
+                        st.rerun()
+                    except ChatHistoryError as error:
+                        st.error(str(error))
+                if rename_column.button("✎ Rename", key=f"rename_chat_{conversation_id}", use_container_width=True):
+                    st.session_state.history_rename_id = conversation_id
+                    st.session_state.history_delete_id = None
+                if delete_column.button("🗑 Delete", key=f"delete_chat_{conversation_id}", use_container_width=True):
+                    st.session_state.history_delete_id = conversation_id
+                    st.session_state.history_rename_id = None
+
+                if st.session_state.get("history_rename_id") == conversation_id:
+                    updated_title = st.text_input("Conversation title", value=title, key=f"title_{conversation_id}")
+                    save, cancel = st.columns(2)
+                    if save.button("Save name", key=f"save_title_{conversation_id}", use_container_width=True):
+                        try:
+                            rename_conversation(conversation_id, updated_title)
+                            st.session_state.history_rename_id = None
+                            st.rerun()
+                        except ChatHistoryError as error:
+                            st.error(str(error))
+                    if cancel.button("Cancel", key=f"cancel_title_{conversation_id}", use_container_width=True):
+                        st.session_state.history_rename_id = None
+                        st.rerun()
+
+                if st.session_state.get("history_delete_id") == conversation_id:
+                    st.warning(f"Delete **{title}**? This deletes only this saved chat, not any PDF or indexed document.")
+                    confirm, cancel = st.columns(2)
+                    if confirm.button("Confirm delete", key=f"confirm_delete_chat_{conversation_id}", use_container_width=True):
+                        try:
+                            delete_conversation(conversation_id)
+                            if st.session_state.get("active_conversation_id") == conversation_id:
+                                _start_new_chat()
+                            st.rerun()
+                        except ChatHistoryError as error:
+                            st.error(str(error))
+                    if cancel.button("Cancel", key=f"cancel_delete_chat_{conversation_id}", use_container_width=True):
+                        st.session_state.history_delete_id = None
+                        st.rerun()
+
+                try:
+                    transcript = get_messages(conversation_id)
+                    pdf = conversation_pdf(title, str(conversation["created_at"]), transcript)
+                    st.download_button(
+                        "⇩ Export PDF",
+                        data=pdf,
+                        file_name=f"{title[:48].replace('/', '-') or 'conversation'}.pdf",
+                        mime="application/pdf",
+                        key=f"export_chat_{conversation_id}",
+                        use_container_width=True,
+                    )
+                except ChatHistoryError as error:
+                    st.caption(f"Export unavailable: {error}")
 
 
 def upload_documents() -> None:
@@ -151,11 +299,17 @@ def home_page(metrics: dict[str, int]) -> None:
                 with st.spinner("Searching indexed university documents…"):
                     response, sources = answer(question.strip(), history)
                 st.session_state.conversation.append({"question": question.strip(), "answer": response, "sources": sources})
+                if not st.session_state.get("active_conversation_id"):
+                    st.session_state.active_conversation_id = new_conversation_id()
+                try:
+                    save_exchange(st.session_state.active_conversation_id, question.strip(), response, sources)
+                except ChatHistoryError as error:
+                    st.warning(str(error))
             except Exception as error:
                 st.error(str(error))
     if st.session_state.conversation:
         st.divider(); st.subheader("Answers")
-        for item in reversed(st.session_state.conversation):
+        for item in st.session_state.conversation:
             st.markdown(f"**Question:** {item['question']}"); st.markdown("**Answer:**"); st.markdown(item["answer"]); show_sources(item["sources"]); st.divider()
 
 
@@ -254,9 +408,13 @@ def quiz_page() -> None:
 
 
 add_styles(); DOCUMENTS_DIR.mkdir(parents=True, exist_ok=True)
-for key, value in (("conversation", []), ("pending_delete", None), ("quiz", None), ("quiz_answers", {}), ("quiz_index", 0), ("quiz_submitted", False), ("confirm_submit", False)):
+try:
+    initialize_database()
+except ChatHistoryError as error:
+    st.error(str(error))
+for key, value in (("conversation", []), ("active_conversation_id", None), ("history_rename_id", None), ("history_delete_id", None), ("confirm_clear_history", False), ("pending_delete", None), ("quiz", None), ("quiz_answers", {}), ("quiz_index", 0), ("quiz_submitted", False), ("confirm_submit", False)):
     if key not in st.session_state: st.session_state[key] = value
-enqueue_unindexed_documents(documents()); upload_documents(); metrics = document_metrics()
+enqueue_unindexed_documents(documents()); upload_documents(); chat_history_sidebar(); metrics = document_metrics()
 with st.sidebar:
     st.divider(); page = st.radio("Navigate", ["Home / Ask a Question", "Document Dashboard", "AI Quiz Generator"])
 if page == "Home / Ask a Question": home_page(metrics)

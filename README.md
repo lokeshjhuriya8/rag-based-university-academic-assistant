@@ -13,6 +13,7 @@ A Streamlit chatbot that searches university PDFs before using an LLM to answer.
 7. Provides a **Document Dashboard** with live document, chunk, indexing and failure metrics.
 8. Lets you safely remove one uploaded PDF and all of that PDF's ChromaDB chunks without rebuilding or affecting other documents.
 9. Generates source-grounded, interactive MCQ quizzes from indexed university documents using the selected Ollama or Gemini provider.
+10. Stores AI chat history locally in SQLite, with search, rename, deletion, continuation and PDF export.
 
 ## Setup
 
@@ -44,6 +45,12 @@ Open **AI Quiz Generator** from the sidebar after one or more text-based PDFs ha
 5. Review the score, correct answers, explanations and source document/page references.
 
 The model is required to return four options, one answer key, an explanation and a source/page for every question. The application rejects malformed, duplicate or untraceable questions rather than presenting them as a valid quiz. Correct answers remain hidden until quiz submission.
+
+## Chat history
+
+The sidebar's **Chat History** section saves each completed question and answer to `storage/chat_history.db`. Select **New chat** for a fresh conversation, or use **Open** to continue an earlier one; follow-up answers still retrieve relevant PDF passages before generation.
+
+Use the search field to match previous titles, questions, or answers. Each saved chat can be renamed, exported as a PDF, or deleted after confirmation. **Clear all history** removes only saved conversations; it never deletes uploaded PDFs, ChromaDB chunks, or indexing data. The SQLite database is created automatically and is ignored by Git.
 
 ## Local Ollama setup
 

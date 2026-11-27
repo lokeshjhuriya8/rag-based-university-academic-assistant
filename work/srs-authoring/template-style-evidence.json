@@ -1,0 +1,126 @@
+{
+  "input": "C:\\Users\\91966\\Downloads\\SRS Document.docx",
+  "fonts_by_char_count": {
+    "Times New Roman": 6214,
+    "Arial": 11
+  },
+  "direct_run_formatting_runs": 58,
+  "direct_paragraph_formatting_paragraphs": 66,
+  "heading_like_paragraphs_not_heading_style": [
+    {
+      "para_index": 1,
+      "text": "<Project Name>",
+      "style": "Title"
+    },
+    {
+      "para_index": 2,
+      "text": "Software Requirements Specification",
+      "style": "Title"
+    },
+    {
+      "para_index": 5,
+      "text": "Version <1.0>",
+      "style": "Title"
+    },
+    {
+      "para_index": 14,
+      "text": "Revision History",
+      "style": "Title"
+    },
+    {
+      "para_index": 16,
+      "text": "Table of Contents",
+      "style": "Title"
+    },
+    {
+      "para_index": 17,
+      "text": "Software Requirements Specification ",
+      "style": "Title"
+    },
+    {
+      "para_index": 52,
+      "text": "Date",
+      "style": "normal"
+    },
+    {
+      "para_index": 53,
+      "text": "Version",
+      "style": "normal"
+    },
+    {
+      "para_index": 54,
+      "text": "Description",
+      "style": "normal"
+    },
+    {
+      "para_index": 55,
+      "text": "Author",
+      "style": "normal"
+    },
+    {
+      "para_index": 78,
+      "text": "<Team Name>",
+      "style": "normal"
+    }
+  ],
+  "examples": {
+    "direct_run_formatting": [
+      {
+        "para_index": 1,
+        "run_text": "<Project Name>",
+        "style": "Title"
+      },
+      {
+        "para_index": 2,
+        "run_text": "Software Requirements Specification",
+        "style": "Title"
+      },
+      {
+        "para_index": 5,
+        "run_text": "Version <1.0>",
+        "style": "Title"
+      },
+      {
+        "para_index": 8,
+        "run_text": "[Note: The following template is provided for use with the Rational Unified Proc",
+        "style": "normal"
+      },
+      {
+        "para_index": 9,
+        "run_text": "[Text enclosed in square brackets and displayed in blue italics (style=InfoBlue)",
+        "style": "normal"
+      }
+    ],
+    "direct_paragraph_formatting": [
+      {
+        "para_index": 8,
+        "text": "[Note: The following template is provided for use with the Rational Unified Process]",
+        "style": "normal"
+      },
+      {
+        "para_index": 9,
+        "text": "[Text enclosed in square brackets and displayed in blue italics (style=InfoBlue) is included to provide guidance to the ",
+        "style": "normal"
+      },
+      {
+        "para_index": 10,
+        "text": "[A paragraph entered following this style will automatically be set to normal (style=Body Text).]",
+        "style": "normal"
+      },
+      {
+        "para_index": 11,
+        "text": "[To customize automatic fields (which display a gray background when selected), select File>Properties and replace the T",
+        "style": "normal"
+      },
+      {
+        "para_index": 12,
+        "text": "[Note: The Software Requirements Specification (SRS) captures the complete software requirements for the system, or a po",
+        "style": "normal"
+      }
+    ]
+  },
+  "notes": [
+    "Direct formatting is not always wrong, but it often causes inconsistent output when templates change.",
+    "Heading-like paragraphs not using Heading styles can break TOC and accessibility."
+  ]
+}
