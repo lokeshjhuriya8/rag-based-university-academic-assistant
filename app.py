@@ -55,13 +55,30 @@ def add_styles() -> None:
         color:var(--ink) !important; -webkit-text-fill-color:var(--ink) !important;
         background-color:var(--panel) !important; caret-color:var(--ink) !important; opacity:1 !important;
     }
-    [data-testid="stSelectbox"] button, [data-testid="stSelectboxVirtualDropdown"] [role="option"],
-    [data-testid="stSelectboxVirtualDropdown"] [role="option"] * { color:var(--ink) !important; opacity:1 !important; }
-    [data-testid="stSelectbox"] svg { fill:var(--ink) !important; }
+    [data-testid="stSelectbox"] button { color:var(--ink) !important; }
+    [data-testid="stSelectbox"] svg, [data-testid="stMultiSelect"] svg { color:var(--ink) !important; fill:currentColor !important; opacity:1 !important; }
     [data-testid="stMultiSelect"] input, [data-testid="stMultiSelect"] [role="combobox"],
-    [data-testid="stMultiSelect"] [data-testid="stMultiSelectTagsContainer"] *,
-    [data-testid="stMultiSelectDropdown"] [role="option"], [data-testid="stMultiSelectDropdown"] [role="option"] * { color:var(--ink) !important; -webkit-text-fill-color:var(--ink) !important; opacity:1 !important; }
-    [data-testid="stMultiSelect"] [role="combobox"] { background:var(--panel) !important; }
+    [data-testid="stMultiSelect"] [data-testid="stMultiSelectTagsContainer"], [data-testid="stMultiSelect"] [data-testid="stMultiSelectTagsContainer"] * { color:var(--ink) !important; -webkit-text-fill-color:var(--ink) !important; opacity:1 !important; }
+    [data-testid="stMultiSelect"] [role="combobox"], [data-testid="stMultiSelect"] [data-testid="stMultiSelectTagsContainer"] { background:var(--panel) !important; }
+    /* Dropdowns are portal-mounted, so they need an explicit surface and option states. */
+    [data-testid="stSelectboxVirtualDropdown"], [data-testid="stMultiSelectDropdown"],
+    [data-baseweb="popover"]:has([role="listbox"]), [data-baseweb="popover"]:has([role="menu"]) {
+        background:var(--panel) !important; color:var(--ink) !important;
+        border:1px solid #8da5b5 !important; border-radius:6px !important;
+        box-shadow:0 6px 18px rgba(20,43,61,.18) !important; opacity:1 !important;
+    }
+    [data-testid="stSelectboxVirtualDropdown"] [role="listbox"], [data-testid="stMultiSelectDropdown"] [role="listbox"],
+    [data-baseweb="popover"] [role="listbox"], [data-baseweb="popover"] [role="menu"] { background:var(--panel) !important; color:var(--ink) !important; }
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"], [data-testid="stSelectboxVirtualDropdown"] [role="option"] *,
+    [data-testid="stMultiSelectDropdown"] [role="option"], [data-testid="stMultiSelectDropdown"] [role="option"] *,
+    [data-baseweb="popover"] [role="option"], [data-baseweb="popover"] [role="menuitem"] { color:var(--ink) !important; -webkit-text-fill-color:var(--ink) !important; opacity:1 !important; }
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"][data-hovered], [data-testid="stSelectboxVirtualDropdown"] [role="option"][data-focused], [data-testid="stSelectboxVirtualDropdown"] [role="option"][aria-selected="true"],
+    [data-testid="stMultiSelectDropdown"] [role="option"][data-hovered], [data-testid="stMultiSelectDropdown"] [role="option"][data-focused], [data-testid="stMultiSelectDropdown"] [role="option"][aria-selected="true"],
+    [data-baseweb="popover"] [role="option"]:hover, [data-baseweb="popover"] [role="menuitem"]:hover { background:#dcecf4 !important; color:#0b2d4d !important; }
+    [data-testid="stSelectboxVirtualDropdown"] [data-item-hl], [data-testid="stMultiSelectDropdown"] [data-item-hl] { background:transparent !important; }
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"][data-hovered] [data-item-hl], [data-testid="stSelectboxVirtualDropdown"] [role="option"][data-focused] [data-item-hl],
+    [data-testid="stMultiSelectDropdown"] [role="option"][data-hovered] [data-item-hl], [data-testid="stMultiSelectDropdown"] [role="option"][data-focused] [data-item-hl] { background:#dcecf4 !important; }
+    [data-testid="stCheckbox"] label, [data-testid="stCheckbox"] label * { color:var(--ink) !important; opacity:1 !important; }
     [data-testid="stExpander"] summary, [data-testid="stExpander"] summary *,
     [data-testid="stExpander"] [data-testid="stMarkdownContainer"],
     [data-testid="stExpander"] [data-testid="stMarkdownContainer"] * { color:var(--ink) !important; opacity:1 !important; }
