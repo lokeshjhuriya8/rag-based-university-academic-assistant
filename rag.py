@@ -7,6 +7,7 @@ import logging
 import os
 import re
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +26,13 @@ STORAGE_DIR = ROOT / "storage" / "chroma"
 OLLAMA_COLLECTION_NAME = "university_documents"  # Preserves the existing local index.
 GEMINI_COLLECTION_NAME = "university_documents_gemini"
 LOGGER = logging.getLogger(__name__)
+QUIZ_TYPES = ("multiple_choice", "true_false", "fill_blank", "short_answer")
+QUIZ_TYPE_LABELS = {
+    "multiple_choice": "Multiple Choice",
+    "true_false": "True / False",
+    "fill_blank": "Fill in the Blank",
+    "short_answer": "Short Answer",
+}
 
 # A single worker and write lock prevent unsafe concurrent Chroma writes. Reads
 # intentionally take no write lock, so questions remain available while indexing.
@@ -567,8 +575,8 @@ def _extract_json(text: str) -> object:
         raise RuntimeError("The model returned an invalid quiz format. Please generate a new quiz.") from error
 
 
-def _quiz_text(prompt: str) -> str:
-    """Generate one quiz payload through the already selected provider."""
+def _quiz_text(prompt: str, system_instruction: str = "You create accurate university study quizzes and return valid JSON only.") -> str:
+    """Generate a structured quiz or grading payload through the selected provider."""
     cfg = config()
     client = None
     try:
@@ -578,7 +586,7 @@ def _quiz_text(prompt: str) -> str:
                 messages=[
                     {
                         "role": "system",
-                        "content": "You create accurate university study quizzes and return valid JSON only.",
+                        "content": system_instruction,
                     },
                     {"role": "user", "content": prompt},
                 ],
@@ -593,7 +601,7 @@ def _quiz_text(prompt: str) -> str:
             model=cfg.chat_model,
             contents=prompt,
             config=types.GenerateContentConfig(
-                system_instruction="You create accurate university study quizzes and return valid JSON only.",
+                system_instruction=system_instruction,
                 temperature=0.2,
                 response_mime_type="application/json",
             ),
@@ -613,23 +621,116 @@ def _quiz_text(prompt: str) -> str:
                 LOGGER.warning("Gemini client cleanup failed: %s", _safe_gemini_error(close_error))
 
 
-def generate_quiz(selected_sources: list[str] | None, question_count: int, difficulty: str) -> list[dict[str, object]]:
-    """Create validated, source-grounded MCQs from currently indexed chunks."""
+def _normalise_response(value: object) -> str:
+    """Normalise objective answers without treating unrelated answers as equal."""
+    cleaned = re.sub(r"\s+", " ", str(value or "").strip().casefold())
+    cleaned = re.sub(r"^[^\w]+|[^\w]+$", "", cleaned)
+    cleaned = re.sub(r"^(the|a|an)\s+", "", cleaned)
+    return cleaned
+
+
+def _requested_quiz_types(question_types: list[str] | None) -> tuple[str, ...]:
+    # None preserves the previous public API: callers receive an MCQ quiz.
+    selected = tuple(question_types or ("multiple_choice",))
+    if not selected or any(item not in QUIZ_TYPES for item in selected):
+        readable = ", ".join(QUIZ_TYPES)
+        raise ValueError(f"Choose one or more valid question types: {readable}.")
+    return tuple(dict.fromkeys(selected))
+
+
+def _validate_quiz_entry(
+    entry: object,
+    requested_types: tuple[str, ...],
+    valid_sources: set[tuple[str, int]],
+    short_answer_marks: int,
+) -> dict[str, object] | None:
+    if not isinstance(entry, dict):
+        return None
+    question_type = str(entry.get("question_type", "multiple_choice")).strip().lower()
+    question = str(entry.get("question", "")).strip()
+    correct_answer = str(entry.get("correct_answer", "")).strip()
+    explanation = str(entry.get("explanation", "")).strip()
+    source = str(entry.get("source", "")).strip()
+    try:
+        page = int(entry.get("page"))
+    except (TypeError, ValueError):
+        return None
+    if not question or not correct_answer or not explanation or question_type not in requested_types or (source, page) not in valid_sources:
+        return None
+
+    record: dict[str, object] = {
+        "question_type": question_type,
+        "question": question,
+        "correct_answer": correct_answer,
+        "explanation": explanation,
+        "source": source,
+        "page": page,
+        "max_marks": short_answer_marks if question_type == "short_answer" else 1,
+    }
+    if question_type == "multiple_choice":
+        options = entry.get("options")
+        answer_key = correct_answer.upper()
+        if not isinstance(options, dict) or set(options) != {"A", "B", "C", "D"} or answer_key not in {"A", "B", "C", "D"}:
+            return None
+        cleaned_options = {key: str(options[key]).strip() for key in ("A", "B", "C", "D")}
+        if any(not option for option in cleaned_options.values()):
+            return None
+        record["options"] = cleaned_options
+        record["correct_answer"] = answer_key
+    elif question_type == "true_false":
+        answer = _normalise_response(correct_answer)
+        if answer not in {"true", "false"}:
+            return None
+        record["correct_answer"] = answer.title()
+    elif question_type == "fill_blank":
+        variations = entry.get("accepted_answers", [correct_answer])
+        if not isinstance(variations, list):
+            return None
+        accepted = list(dict.fromkeys(item for item in (_normalise_response(value) for value in variations + [correct_answer]) if item))
+        if not accepted or "_____" not in question:
+            return None
+        record["accepted_answers"] = accepted
+    return record
+
+
+def generate_quiz(
+    selected_sources: list[str] | None,
+    question_count: int,
+    difficulty: str,
+    question_types: list[str] | None = None,
+    short_answer_marks: int = 5,
+) -> list[dict[str, object]]:
+    """Create validated, source-grounded questions in the requested formats."""
     if question_count not in {5, 10, 15, 20}:
         raise ValueError("Choose 5, 10, 15, or 20 quiz questions.")
     if difficulty not in {"Easy", "Medium", "Hard"}:
         raise ValueError("Choose Easy, Medium, or Hard difficulty.")
+    if short_answer_marks not in {2, 3, 5, 10}:
+        raise ValueError("Choose 2, 3, 5, or 10 marks for short answers.")
+    requested_types = _requested_quiz_types(question_types)
     context, valid_sources = _quiz_context(selected_sources, question_count)
-    prompt = f"""Create exactly {question_count} unique {difficulty}-difficulty multiple-choice questions using ONLY the university-document passages below.
+    type_rules = "\n".join(
+        (
+            "- multiple_choice: options must be an object with A, B, C, D; correct_answer must be A/B/C/D.",
+            "- true_false: question must be a factual statement; correct_answer must be True or False; do not include options.",
+            "- fill_blank: question must contain exactly one _____ blank; correct_answer is the best completion; accepted_answers is a short list of acceptable variants.",
+            f"- short_answer: ask for a concise fact stated in the passage; correct_answer is the expected answer and is worth {short_answer_marks} marks; do not include options.",
+        )
+    )
+    requested_labels = ", ".join(f"{item} ({QUIZ_TYPE_LABELS[item]})" for item in requested_types)
+    prompt = f"""Create exactly {question_count} unique {difficulty}-difficulty academic questions using ONLY the university-document passages below.
 
-Return a JSON array only. Each object must have exactly these fields:
-question (string), options (object with keys A, B, C, D), correct_answer (one of A/B/C/D), explanation (string), source (exact source filename), page (integer).
+Allowed question types: {requested_labels}.
+Distribute the questions as evenly as possible across the allowed types. Every allowed type must appear at least once when the requested count is at least the number of allowed types.
+
+Return a JSON array only. Every object must contain:
+question_type, question, correct_answer, explanation, source (exact filename), page (integer).
+{type_rules}
 
 Rules:
 - Do not use general knowledge or facts not stated in the passages.
-- Make each question distinct; do not repeat the same fact in different wording.
-- All four options must be plausible, but only one may be correct.
-- Keep the explanation short and grounded in the cited passage.
+- Do not repeat a fact in different wording.
+- Keep explanations short and grounded in the cited passage.
 - Use only a source filename and page pair that appears in the context labels.
 
 Document passages:
@@ -642,43 +743,126 @@ Document passages:
     questions: list[dict[str, object]] = []
     seen: set[str] = set()
     for entry in entries:
-        if not isinstance(entry, dict):
+        record = _validate_quiz_entry(entry, requested_types, valid_sources, short_answer_marks)
+        if record is None:
             continue
-        question = str(entry.get("question", "")).strip()
-        options = entry.get("options")
-        correct_answer = str(entry.get("correct_answer", "")).strip().upper()
-        explanation = str(entry.get("explanation", "")).strip()
-        source = str(entry.get("source", "")).strip()
-        try:
-            page = int(entry.get("page"))
-        except (TypeError, ValueError):
-            continue
-        normalised = re.sub(r"\W+", "", question.lower())
-        if (
-            not question
-            or not isinstance(options, dict)
-            or set(options) != {"A", "B", "C", "D"}
-            or any(not str(options[key]).strip() for key in ("A", "B", "C", "D"))
-            or correct_answer not in {"A", "B", "C", "D"}
-            or not explanation
-            or (source, page) not in valid_sources
-            or normalised in seen
-        ):
+        normalised = re.sub(r"\W+", "", str(record["question"]).lower())
+        if normalised in seen:
             continue
         seen.add(normalised)
-        questions.append(
-            {
-                "question": question,
-                "options": {key: str(options[key]).strip() for key in ("A", "B", "C", "D")},
-                "correct_answer": correct_answer,
-                "explanation": explanation,
-                "source": source,
-                "page": page,
-            }
-        )
+        questions.append(record)
     if len(questions) != question_count:
         raise RuntimeError("The model did not return enough valid, source-grounded questions. Please generate a new quiz.")
+    present_types = {str(question["question_type"]) for question in questions}
+    if question_count >= len(requested_types) and not set(requested_types).issubset(present_types):
+        raise RuntimeError("The model did not include every selected question type. Please generate a new quiz.")
     return questions
+
+
+def evaluate_objective_answer(question: dict[str, object], response: object) -> dict[str, object]:
+    """Grade MCQ, true/false, and fill-blank responses deterministically."""
+    question_type = str(question.get("question_type", "multiple_choice"))
+    submitted = str(response or "").strip()
+    max_marks = int(question.get("max_marks", 1))
+    if not submitted:
+        return {"answer": "No answer", "correct": False, "marks": 0, "max_marks": max_marks, "feedback": "No answer was submitted."}
+    if question_type == "multiple_choice":
+        correct = submitted.strip().upper() == str(question.get("correct_answer", "")).upper()
+    elif question_type == "true_false":
+        correct = _normalise_response(submitted) == _normalise_response(question.get("correct_answer", ""))
+    elif question_type == "fill_blank":
+        accepted = {_normalise_response(value) for value in question.get("accepted_answers", [question.get("correct_answer", "")])}
+        correct = _normalise_response(submitted) in accepted
+    else:
+        raise ValueError("Short answers must be graded by the AI evaluator.")
+    return {
+        "answer": submitted,
+        "correct": correct,
+        "marks": max_marks if correct else 0,
+        "max_marks": max_marks,
+        "feedback": "Correct." if correct else "Review the expected answer and explanation.",
+    }
+
+
+def grade_short_answers(quiz: list[dict[str, object]], answers: dict[int, object]) -> dict[int, dict[str, object]]:
+    """Grade all answered short responses in one provider request to limit API use."""
+    entries = []
+    for index, question in enumerate(quiz):
+        response = str(answers.get(index, "")).strip()
+        if question.get("question_type") == "short_answer" and response:
+            entries.append(
+                {
+                    "index": index,
+                    "question": question["question"],
+                    "expected_answer": question["correct_answer"],
+                    "student_answer": response,
+                    "max_marks": int(question.get("max_marks", 5)),
+                }
+            )
+    if not entries:
+        return {}
+    prompt = f"""Evaluate the student short answers below against the supplied expected answers only.
+Return a JSON array only, with one object per item: index (integer), marks (integer from 0 to max_marks), feedback (a short explanation of accuracy, completeness, and missing or incorrect points).
+Do not introduce facts beyond the expected answer. This is an estimated academic grade, so be conservative.
+
+Items:
+{json.dumps(entries, ensure_ascii=False)}"""
+    payload = _extract_json(_quiz_text(prompt, "You are a careful academic short-answer grader. Return valid JSON only."))
+    graded = payload.get("grades", []) if isinstance(payload, dict) else payload
+    if not isinstance(graded, list):
+        raise RuntimeError("The model returned an invalid short-answer grading format.")
+    limits = {int(item["index"]): int(item["max_marks"]) for item in entries}
+    results: dict[int, dict[str, object]] = {}
+    for item in graded:
+        if not isinstance(item, dict):
+            continue
+        try:
+            index, marks = int(item.get("index")), int(item.get("marks"))
+        except (TypeError, ValueError):
+            continue
+        feedback = str(item.get("feedback", "")).strip()
+        if index not in limits or not feedback or not 0 <= marks <= limits[index]:
+            continue
+        results[index] = {"marks": marks, "max_marks": limits[index], "feedback": feedback, "correct": marks == limits[index]}
+    if len(results) != len(entries):
+        raise RuntimeError("The model did not return complete short-answer grades.")
+    return results
+
+
+def evaluate_quiz(quiz: list[dict[str, object]], answers: dict[int, object], short_grades: dict[int, dict[str, object]] | None = None) -> dict[str, object]:
+    """Build stable result records so reruns never repeat grading work."""
+    short_grades = short_grades or {}
+    results: list[dict[str, object]] = []
+    for index, question in enumerate(quiz):
+        question_type = str(question.get("question_type", "multiple_choice"))
+        if question_type == "short_answer":
+            response = str(answers.get(index, "")).strip()
+            if not response:
+                grade = {"answer": "No answer", "correct": False, "marks": 0, "max_marks": int(question.get("max_marks", 5)), "feedback": "No answer was submitted."}
+            else:
+                grade = {"answer": response, **short_grades.get(index, {"correct": False, "marks": 0, "max_marks": int(question.get("max_marks", 5)), "feedback": "AI grading was unavailable; manual review is required."})}
+        else:
+            grade = evaluate_objective_answer(question, answers.get(index))
+        results.append({**question, **grade, "index": index})
+    total_marks = sum(int(item["max_marks"]) for item in results)
+    marks_obtained = sum(int(item["marks"]) for item in results)
+    answered = sum(item["answer"] != "No answer" for item in results)
+    correct = sum(bool(item["correct"]) for item in results)
+    return {
+        "questions": results,
+        "total_questions": len(results),
+        "correct": correct,
+        "incorrect": len(results) - correct - (len(results) - answered),
+        "unanswered": len(results) - answered,
+        "total_marks": total_marks,
+        "marks_obtained": marks_obtained,
+        "percentage": (marks_obtained / total_marks * 100) if total_marks else 0.0,
+    }
+
+
+def quiz_remaining_seconds(deadline: float, now: float | None = None) -> int:
+    """Calculate a deadline-based countdown that cannot be reset by reruns."""
+    return max(0, int((deadline - (time.time() if now is None else now)) + 0.999))
 
 
 def retrieve(question: str) -> list[dict[str, object]]:

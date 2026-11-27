@@ -12,7 +12,7 @@ A Streamlit chatbot that searches university PDFs before using an LLM to answer.
 6. Indexes new or changed PDFs in one background worker, so existing indexed documents remain searchable during indexing.
 7. Provides a **Document Dashboard** with live document, chunk, indexing and failure metrics.
 8. Lets you safely remove one uploaded PDF and all of that PDF's ChromaDB chunks without rebuilding or affecting other documents.
-9. Generates source-grounded, interactive MCQ quizzes from indexed university documents using the selected Ollama or Gemini provider.
+9. Generates timed, source-grounded quizzes from indexed university documents using the selected Ollama or Gemini provider.
 10. Stores AI chat history locally in SQLite, with search, rename, deletion, continuation and PDF export.
 
 ## Setup
@@ -40,11 +40,12 @@ Open **AI Quiz Generator** from the sidebar after one or more text-based PDFs ha
 
 1. Choose one indexed PDF or **All indexed documents**.
 2. Choose 5, 10, 15 or 20 questions and an Easy, Medium or Hard difficulty.
-3. Generate the quiz. Questions are created only from bounded, source-labelled indexed passages.
-4. Answer one question at a time with Previous/Next navigation, then submit the quiz.
-5. Review the score, correct answers, explanations and source document/page references.
+3. Use **Mixed Quiz** for all four formats, or select one or more of Multiple Choice, True/False, Fill in the Blank, and Short Answer.
+4. Choose a 5, 10, 15, 30-minute, or custom timer and generate the quiz. The timer begins only after **Start Quiz**.
+5. Answer one question at a time with Previous/Next navigation, then submit the quiz. Expired quizzes submit saved answers automatically.
+6. Review marks, percentage, time taken, explanations and source document/page references. Short-answer marks are AI estimates and may require manual review.
 
-The model is required to return four options, one answer key, an explanation and a source/page for every question. The application rejects malformed, duplicate or untraceable questions rather than presenting them as a valid quiz. Correct answers remain hidden until quiz submission.
+The model is required to return a validated answer, explanation and source/page for every question. The application rejects malformed, duplicate or untraceable questions rather than presenting them as a valid quiz. Correct answers remain hidden until quiz submission.
 
 ## Chat history
 

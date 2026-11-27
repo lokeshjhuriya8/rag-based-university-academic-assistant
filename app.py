@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -12,8 +13,10 @@ from chat_history import (ChatHistoryError, clear_conversations, conversation_pd
                           list_conversations, new_conversation_id,
                           rename_conversation, save_exchange)
 from rag import (DOCUMENTS_DIR, answer, delete_document, document_inventory,
-                 document_metrics, enqueue_unindexed_documents, generate_quiz,
-                 indexing_in_progress, indexing_snapshot)
+                 document_metrics, enqueue_unindexed_documents, evaluate_quiz,
+                 generate_quiz, grade_short_answers, indexing_in_progress,
+                 indexing_snapshot, quiz_remaining_seconds, QUIZ_TYPE_LABELS,
+                 QUIZ_TYPES)
 
 st.set_page_config(page_title="University Academic AI Assistant", page_icon="🎓", layout="wide", initial_sidebar_state="expanded")
 
@@ -33,6 +36,7 @@ def add_styles() -> None:
     button[kind="header"],button[data-testid="stSidebarCollapseButton"],[data-testid="stSidebarCollapsedControl"] button { background:#0b2d4d !important; color:#fff !important; border:2px solid #075b70 !important; border-radius:5px !important; opacity:1 !important; }
     button[kind="header"] svg,button[data-testid="stSidebarCollapseButton"] svg,[data-testid="stSidebarCollapsedControl"] button svg { color:#fff !important; fill:currentColor !important; opacity:1 !important; }
     .stTextInput input { color:var(--ink) !important; background:var(--panel) !important; border:1px solid #56758a !important; border-radius:5px !important; }
+    [data-testid="stTextArea"] textarea { color:var(--ink) !important; background:var(--panel) !important; border:1px solid #56758a !important; opacity:1 !important; }
     [data-testid="stExpander"] { background:var(--panel); border:1px solid #c4d1da; }
     [data-testid="stMetric"] { background:var(--panel); border:1px solid #c4d1da; border-radius:8px; padding:.7rem; }
     /* These widgets have their own theme tokens, so set foregrounds on the light cards explicitly. */
@@ -54,6 +58,10 @@ def add_styles() -> None:
     [data-testid="stSelectbox"] button, [data-testid="stSelectboxVirtualDropdown"] [role="option"],
     [data-testid="stSelectboxVirtualDropdown"] [role="option"] * { color:var(--ink) !important; opacity:1 !important; }
     [data-testid="stSelectbox"] svg { fill:var(--ink) !important; }
+    [data-testid="stMultiSelect"] input, [data-testid="stMultiSelect"] [role="combobox"],
+    [data-testid="stMultiSelect"] [data-testid="stMultiSelectTagsContainer"] *,
+    [data-testid="stMultiSelectDropdown"] [role="option"], [data-testid="stMultiSelectDropdown"] [role="option"] * { color:var(--ink) !important; -webkit-text-fill-color:var(--ink) !important; opacity:1 !important; }
+    [data-testid="stMultiSelect"] [role="combobox"] { background:var(--panel) !important; }
     [data-testid="stExpander"] summary, [data-testid="stExpander"] summary *,
     [data-testid="stExpander"] [data-testid="stMarkdownContainer"],
     [data-testid="stExpander"] [data-testid="stMarkdownContainer"] * { color:var(--ink) !important; opacity:1 !important; }
@@ -351,60 +359,216 @@ def document_dashboard(metrics: dict[str, int]) -> None:
     if st.button("Refresh document dashboard"): st.rerun()
 
 
-def show_quiz_results(quiz: list[dict[str, object]]) -> None:
+def _format_duration(seconds: int) -> str:
+    return f"{seconds // 60:02d}:{seconds % 60:02d}"
+
+
+def _clear_quiz_widget_values() -> None:
+    for key in list(st.session_state):
+        if key.startswith(("quiz_choice_", "quiz_fill_", "quiz_short_")):
+            del st.session_state[key]
+
+
+def _reset_quiz() -> None:
+    _clear_quiz_widget_values()
+    for key in ("quiz", "quiz_answers", "quiz_index", "quiz_submitted", "confirm_submit", "quiz_results", "quiz_started_at", "quiz_deadline", "quiz_submission_time", "quiz_expired", "quiz_grading_warning", "quiz_config"):
+        st.session_state.pop(key, None)
+
+
+def _submit_quiz(expired: bool = False) -> None:
+    """Grade once, preserving the result for every later Streamlit rerun."""
+    if st.session_state.get("quiz_submitted"):
+        return
+    quiz = st.session_state.get("quiz") or []
     answers = st.session_state.get("quiz_answers", {})
-    correct = sum(answers.get(index) == item["correct_answer"] for index, item in enumerate(quiz))
-    total = len(quiz); columns = st.columns(4)
-    columns[0].metric("Total questions", total); columns[1].metric("Correct", correct); columns[2].metric("Incorrect", total - correct); columns[3].metric("Score", f"{correct / total * 100:.0f}%")
+    try:
+        short_grades = grade_short_answers(quiz, answers)
+        st.session_state.quiz_grading_warning = None
+    except Exception as error:
+        short_grades = {}
+        st.session_state.quiz_grading_warning = f"AI short-answer grading could not complete: {error}. Those answers are marked for manual review."
+    st.session_state.quiz_results = evaluate_quiz(quiz, answers, short_grades)
+    st.session_state.quiz_submission_time = time.time()
+    st.session_state.quiz_expired = expired
+    st.session_state.quiz_submitted = True
+    st.session_state.confirm_submit = False
+
+
+@st.fragment(run_every=1.0)
+def _quiz_countdown() -> None:
+    """Refresh only the timer; the deadline itself remains fixed in session state."""
+    deadline = st.session_state.get("quiz_deadline")
+    if not deadline or st.session_state.get("quiz_submitted"):
+        return
+    remaining = quiz_remaining_seconds(float(deadline))
+    st.metric("Time remaining", _format_duration(remaining))
+    if remaining <= 0:
+        _submit_quiz(expired=True)
+        st.rerun(scope="app")
+
+
+def _correct_answer_label(item: dict[str, object]) -> str:
+    answer = str(item.get("correct_answer", ""))
+    if item.get("question_type") == "multiple_choice":
+        return f"{answer}. {item.get('options', {}).get(answer, '')}"
+    return answer
+
+
+def show_quiz_results() -> None:
+    results = st.session_state.get("quiz_results") or {}
+    questions = results.get("questions", [])
+    if st.session_state.get("quiz_expired"):
+        st.warning("Time expired. Your saved answers were submitted automatically and can no longer be changed.")
+    if st.session_state.get("quiz_grading_warning"):
+        st.warning(st.session_state.quiz_grading_warning)
+    start = st.session_state.get("quiz_started_at")
+    submitted = st.session_state.get("quiz_submission_time")
+    time_taken = int(max(0, float(submitted or time.time()) - float(start or submitted or time.time())))
+    first, second, third, fourth = st.columns(4)
+    first.metric("Total questions", int(results.get("total_questions", 0)))
+    second.metric("Correct", int(results.get("correct", 0)))
+    third.metric("Incorrect", int(results.get("incorrect", 0)))
+    fourth.metric("Unanswered", int(results.get("unanswered", 0)))
+    first, second, third, fourth = st.columns(4)
+    first.metric("Total marks", int(results.get("total_marks", 0)))
+    second.metric("Marks obtained", int(results.get("marks_obtained", 0)))
+    third.metric("Percentage", f"{float(results.get('percentage', 0)):.0f}%")
+    fourth.metric("Time taken", _format_duration(time_taken))
+    st.caption("Short-answer grades are AI estimates and may require manual review.")
     st.subheader("Review answers")
-    for index, item in enumerate(quiz, start=1):
-        selected = answers.get(index - 1, "No answer"); correct_answer = str(item["correct_answer"])
-        with st.expander(f"Question {index}: {'Correct' if selected == correct_answer else 'Review'}"):
-            st.write(item["question"]); st.write(f"Your answer: **{selected}**"); st.write(f"Correct answer: **{correct_answer}. {item['options'][correct_answer]}**")
-            st.write(f"Explanation: {item['explanation']}"); st.caption(f"Source: {item['source']} — page {item['page']}")
+    for item in questions:
+        number = int(item["index"]) + 1
+        status = "Correct" if item.get("correct") else ("Unanswered" if item.get("answer") == "No answer" else "Review")
+        with st.expander(f"Question {number}: {status}"):
+            st.caption(QUIZ_TYPE_LABELS.get(str(item.get("question_type")), "Question"))
+            st.write(item["question"])
+            st.write(f"Your answer: **{item.get('answer', 'No answer')}**")
+            st.write(f"Correct answer: **{_correct_answer_label(item)}**")
+            st.write(f"Marks: **{item.get('marks', 0)} / {item.get('max_marks', 0)}**")
+            st.write(f"Explanation: {item.get('explanation', '')}")
+            if item.get("question_type") == "short_answer":
+                st.info(f"AI grading feedback: {item.get('feedback', 'Manual review is required.')}")
+            st.caption(f"Source: {item.get('source', 'Unknown')} — page {item.get('page', '?')}")
+
+
+def _save_answer(index: int, answer_value: str) -> None:
+    if answer_value.strip():
+        st.session_state.quiz_answers[index] = answer_value.strip()
+    else:
+        st.session_state.quiz_answers.pop(index, None)
+
+
+def _render_quiz_question(quiz: list[dict[str, object]], index: int) -> None:
+    question = quiz[index]
+    question_type = str(question.get("question_type", "multiple_choice"))
+    previous = str(st.session_state.quiz_answers.get(index, ""))
+    st.divider()
+    st.subheader(f"Question {index + 1} of {len(quiz)}")
+    st.caption(f"{QUIZ_TYPE_LABELS[question_type]} · {question.get('max_marks', 1)} mark(s)")
+    st.write(question["question"])
+    if question_type == "multiple_choice":
+        labels = [f"{letter}. {question['options'][letter]}" for letter in ("A", "B", "C", "D")]
+        selected = st.radio("Choose one answer", labels, index=("ABCD".index(previous) if previous in {"A", "B", "C", "D"} else None), key=f"quiz_choice_{index}")
+        if selected:
+            _save_answer(index, selected[0])
+    elif question_type == "true_false":
+        selected = st.radio("Choose True or False", ["True", "False"], index=(["True", "False"].index(previous) if previous in {"True", "False"} else None), key=f"quiz_choice_{index}")
+        if selected:
+            _save_answer(index, selected)
+    elif question_type == "fill_blank":
+        _save_answer(index, st.text_input("Your answer", value=previous, key=f"quiz_fill_{index}"))
+    else:
+        _save_answer(index, st.text_area("Your short answer", value=previous, key=f"quiz_short_{index}", height=130, placeholder="Answer using the indexed academic material."))
 
 
 def quiz_page() -> None:
     st.title("AI Quiz Generator")
-    st.write("Create source-grounded MCQs from indexed academic documents. Answers stay hidden until submission.")
+    st.write("Create timed, source-grounded quizzes from indexed academic documents. Answers remain hidden until submission.")
     items = [item for item in document_inventory() if item["status"] == "Indexed" and int(item["chunks"]) > 0]
     if not items:
-        st.info("Upload and finish indexing at least one text-based PDF before generating a quiz."); return
-    source_names = [str(item["name"]) for item in items]
-    with st.form("quiz_settings"):
-        source_choice = st.selectbox("Documents for this quiz", ["All indexed documents", *source_names])
-        question_count = st.selectbox("Number of questions", [5, 10, 15, 20]); difficulty = st.selectbox("Difficulty", ["Easy", "Medium", "Hard"], index=1)
-        create_quiz = st.form_submit_button("Generate quiz")
-    if create_quiz:
-        try:
-            with st.spinner("Creating source-grounded questions…"):
-                questions = generate_quiz(None if source_choice == "All indexed documents" else [source_choice], question_count, difficulty)
-            st.session_state.quiz = questions; st.session_state.quiz_answers = {}; st.session_state.quiz_index = 0; st.session_state.quiz_submitted = False; st.session_state.confirm_submit = False
-            st.success("Quiz generated. Select an answer for each question, then submit when ready.")
-        except Exception as error: st.error(str(error))
+        st.info("Upload and finish indexing at least one text-based PDF before generating a quiz.")
+        return
     quiz = st.session_state.get("quiz")
-    if not quiz: return
+    if not quiz:
+        source_names = [str(item["name"]) for item in items]
+        source_choice = st.selectbox("Documents for this quiz", ["All indexed documents", *source_names])
+        question_count = st.selectbox("Number of questions", [5, 10, 15, 20])
+        difficulty = st.selectbox("Difficulty", ["Easy", "Medium", "Hard"], index=1)
+        mixed = st.checkbox("Mixed Quiz (all four question types)", value=True)
+        selected_types = list(QUIZ_TYPES) if mixed else st.multiselect("Question types", list(QUIZ_TYPES), format_func=lambda item: QUIZ_TYPE_LABELS[item], default=["multiple_choice"])
+        timer_choice = st.selectbox("Timer duration", ["5 minutes", "10 minutes", "15 minutes", "30 minutes", "Custom"])
+        custom_minutes = st.number_input("Custom timer (minutes)", min_value=1, max_value=180, value=20, step=1) if timer_choice == "Custom" else None
+        short_marks = st.selectbox("Marks for each short answer", [2, 3, 5, 10], index=2)
+        create_quiz = st.button("Generate quiz", key="generate_quiz", type="primary")
+        if create_quiz:
+            if not selected_types:
+                st.warning("Choose at least one question type.")
+                return
+            minutes = int(custom_minutes) if custom_minutes is not None else int(timer_choice.split()[0])
+            try:
+                with st.spinner("Creating source-grounded questions…"):
+                    questions = generate_quiz(None if source_choice == "All indexed documents" else [source_choice], question_count, difficulty, selected_types, short_marks)
+                st.session_state.quiz = questions
+                st.session_state.quiz_answers = {}
+                st.session_state.quiz_index = 0
+                st.session_state.quiz_submitted = False
+                st.session_state.confirm_submit = False
+                st.session_state.quiz_results = None
+                st.session_state.quiz_started_at = None
+                st.session_state.quiz_deadline = None
+                st.session_state.quiz_expired = False
+                st.session_state.quiz_config = {"minutes": minutes, "types": selected_types}
+                _clear_quiz_widget_values()
+                st.rerun()
+            except Exception as error:
+                st.error(str(error))
+        return
+
     if st.session_state.get("quiz_submitted"):
-        show_quiz_results(quiz)
+        show_quiz_results()
         if st.button("Generate New Quiz"):
-            for key in ("quiz", "quiz_answers", "quiz_index", "quiz_submitted", "confirm_submit"): st.session_state.pop(key, None)
+            _reset_quiz()
             st.rerun()
         return
-    index = int(st.session_state.get("quiz_index", 0)); question = quiz[index]
-    st.divider(); st.subheader(f"Question {index + 1} of {len(quiz)}"); st.write(question["question"])
-    labels = [f"{letter}. {question['options'][letter]}" for letter in ("A", "B", "C", "D")]
-    previous = st.session_state.quiz_answers.get(index)
-    selected = st.radio("Choose one answer", labels, index=("ABCD".index(previous) if previous else None), key=f"quiz_choice_{index}")
-    if selected: st.session_state.quiz_answers[index] = selected[0]
+
+    if not st.session_state.get("quiz_started_at"):
+        config = st.session_state.get("quiz_config", {})
+        st.info(f"Your quiz has {len(quiz)} questions. The {config.get('minutes', 10)}-minute timer starts only when you select Start Quiz.")
+        if st.button("Start Quiz", type="primary"):
+            started_at = time.time()
+            st.session_state.quiz_started_at = started_at
+            st.session_state.quiz_deadline = started_at + int(config.get("minutes", 10)) * 60
+            st.rerun()
+        if st.button("Discard generated quiz"):
+            _reset_quiz()
+            st.rerun()
+        return
+
+    deadline = float(st.session_state.quiz_deadline)
+    if quiz_remaining_seconds(deadline) <= 0:
+        _submit_quiz(expired=True)
+        st.rerun()
+    _quiz_countdown()
+    index = int(st.session_state.get("quiz_index", 0))
+    _render_quiz_question(quiz, index)
     back, forward, submit = st.columns(3)
-    if back.button("Previous", disabled=index == 0): st.session_state.quiz_index = index - 1; st.rerun()
-    if forward.button("Next", disabled=index == len(quiz) - 1): st.session_state.quiz_index = index + 1; st.rerun()
+    if back.button("Previous", disabled=index == 0):
+        st.session_state.quiz_index = index - 1
+        st.rerun()
+    if forward.button("Next", disabled=index == len(quiz) - 1):
+        st.session_state.quiz_index = index + 1
+        st.rerun()
     if submit.button("Submit Quiz"):
         unanswered = len(quiz) - len(st.session_state.quiz_answers)
-        if unanswered: st.session_state.confirm_submit = True; st.warning(f"You have {unanswered} unanswered question(s). Confirm submission to score it anyway.")
-        else: st.session_state.quiz_submitted = True; st.rerun()
+        if unanswered:
+            st.session_state.confirm_submit = True
+            st.warning(f"You have {unanswered} unanswered question(s). Confirm submission to score it anyway.")
+        else:
+            _submit_quiz()
+            st.rerun()
     if st.session_state.get("confirm_submit") and st.button("Confirm submit with unanswered questions"):
-        st.session_state.quiz_submitted = True; st.session_state.confirm_submit = False; st.rerun()
+        _submit_quiz()
+        st.rerun()
 
 
 add_styles(); DOCUMENTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -412,7 +576,7 @@ try:
     initialize_database()
 except ChatHistoryError as error:
     st.error(str(error))
-for key, value in (("conversation", []), ("active_conversation_id", None), ("history_rename_id", None), ("history_delete_id", None), ("confirm_clear_history", False), ("pending_delete", None), ("quiz", None), ("quiz_answers", {}), ("quiz_index", 0), ("quiz_submitted", False), ("confirm_submit", False)):
+for key, value in (("conversation", []), ("active_conversation_id", None), ("history_rename_id", None), ("history_delete_id", None), ("confirm_clear_history", False), ("pending_delete", None), ("quiz", None), ("quiz_answers", {}), ("quiz_index", 0), ("quiz_submitted", False), ("confirm_submit", False), ("quiz_results", None), ("quiz_started_at", None), ("quiz_deadline", None), ("quiz_submission_time", None), ("quiz_expired", False), ("quiz_grading_warning", None), ("quiz_config", {})):
     if key not in st.session_state: st.session_state[key] = value
 enqueue_unindexed_documents(documents()); upload_documents(); chat_history_sidebar(); metrics = document_metrics()
 with st.sidebar:
